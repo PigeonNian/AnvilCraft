@@ -116,7 +116,8 @@ public class AdvancedComparatorBlock extends HorizontalDirectionalBlock implemen
         if (MountedRedstone.inputDirection(state) != direction || !state.getValue(POWERED)) {
             return 0;
         }
-        if (state.getValue(MODE) == Mode.WINDOW && level.getBlockEntity(pos) instanceof AdvancedComparatorBlockEntity comparator) {
+        // 迟滞与窗口模式共用同一个可配置输出强度
+        if (level.getBlockEntity(pos) instanceof AdvancedComparatorBlockEntity comparator) {
             return comparator.getPublishedWindowOutput();
         }
         return 15;
@@ -280,8 +281,9 @@ public class AdvancedComparatorBlock extends HorizontalDirectionalBlock implemen
     protected void updateBlockAndNeighbours(Level level, BlockPos pos, BlockState state, AdvancedComparatorBlockEntity blockEntity) {
         int windowOutput = blockEntity.getWindowOutput();
         Mode mode = blockEntity.getCompareMode();
-        boolean shouldPower = blockEntity.isOutputting() && (mode != Mode.WINDOW || windowOutput > 0);
-        boolean strengthChanged = mode == Mode.WINDOW && shouldPower && windowOutput != blockEntity.getPublishedWindowOutput();
+        // 强度为 0 时两种模式都不输出；强度变化同样需要刷新客户端
+        boolean shouldPower = blockEntity.isOutputting() && windowOutput > 0;
+        boolean strengthChanged = shouldPower && windowOutput != blockEntity.getPublishedWindowOutput();
         blockEntity.setPublishedWindowOutput(windowOutput);
         int inputtingSignal = Mth.clamp(blockEntity.getInputtingSignal(), 0, 15);
         boolean changed = state.getValue(AdvancedComparatorBlock.POWERED) != shouldPower

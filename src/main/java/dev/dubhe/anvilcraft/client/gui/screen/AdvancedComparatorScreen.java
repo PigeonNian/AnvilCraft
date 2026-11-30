@@ -168,12 +168,13 @@ public class AdvancedComparatorScreen extends AbstractContainerScreen<AdvancedCo
             guiGraphics.fill(max + 3, this.sliderY, max + 4, this.sliderY - 90, 0xFFFF0000);
             guiGraphics.fill(this.sliderMin + 3, this.sliderY - 90, max + 4, this.sliderY - 91, 0xFFFF0000);
             guiGraphics.fill(this.sliderMax + 15, this.sliderY, min + 3, this.sliderY - 1, 0xFF990000);
-            return;
+        } else {
+            guiGraphics.fill(min + 3, this.sliderY, min + 4, this.sliderY - 90, 0xFFFF0000);
+            guiGraphics.fill(max + 3, this.sliderY, max + 4, this.sliderY - 90, 0xFF990000);
+            guiGraphics.fill(this.sliderMin - 4, this.sliderY, max + 4, this.sliderY - 1, 0xFF990000);
+            guiGraphics.fill(this.sliderMax + 5, this.sliderY - 90, min + 3, this.sliderY - 91, 0xFFFF0000);
         }
-        guiGraphics.fill(min + 3, this.sliderY, min + 4, this.sliderY - 90, 0xFFFF0000);
-        guiGraphics.fill(max + 3, this.sliderY, max + 4, this.sliderY - 90, 0xFF990000);
-        guiGraphics.fill(this.sliderMin - 4, this.sliderY, max + 4, this.sliderY - 1, 0xFF990000);
-        guiGraphics.fill(this.sliderMax + 5, this.sliderY - 90, min + 3, this.sliderY - 91, 0xFFFF0000);
+        this.drawOutputSlider(guiGraphics, mouseX, mouseY);
     }
 
     private int outputSliderX() {
@@ -197,8 +198,14 @@ public class AdvancedComparatorScreen extends AbstractContainerScreen<AdvancedCo
         graphics.fill(this.sliderMin - 4, outside, lowX + 1, outside + 1, outsideColor);
         graphics.fill(highX, outside, x, outside + 1, outsideColor);
         graphics.fill(lowX, inside, highX + 1, inside + 1, invert ? 0xFF990000 : 0xFFFF0000);
-        graphics.fill(x + 6, bottom - 15 * GRID, x + 7, bottom + 1, 0xFF4A4334);
+        this.drawOutputSlider(graphics, mouseX, mouseY);
+    }
 
+    private void drawOutputSlider(GuiGraphics graphics, int mouseX, int mouseY) {
+        int bottom = this.sliderY - 1;
+        int y = this.outputSliderY();
+        int x = this.outputSliderX();
+        graphics.fill(x + 6, bottom - 15 * GRID, x + 7, bottom + 1, 0xFF4A4334);
         PoseStack pose = graphics.pose();
         pose.pushPose();
         pose.translate(x, y + 4, 0);
@@ -235,7 +242,7 @@ public class AdvancedComparatorScreen extends AbstractContainerScreen<AdvancedCo
             }
             int bottom = this.sliderY - 1;
             int x = this.outputSliderX();
-            if (this.menu.getCompareMode() == AdvancedComparatorBlockEntity.Mode.WINDOW && mouseX >= x && mouseX < x + 11
+            if (mouseX >= x && mouseX < x + 11
                 && mouseY >= bottom - 15 * GRID - 3 && mouseY < bottom + 4) {
                 int y = this.outputSliderY();
                 this.outputGrabOffset = mouseY >= y - 3 && mouseY < y + 4 ? mouseY - y : 0;
