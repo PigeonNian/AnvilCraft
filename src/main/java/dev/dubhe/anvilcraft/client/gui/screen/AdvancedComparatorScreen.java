@@ -163,22 +163,22 @@ public class AdvancedComparatorScreen extends AbstractContainerScreen<AdvancedCo
             this.drawWindow(guiGraphics, min + 3, max + 3, mouseX, mouseY);
             return;
         }
-        if (this.menu.isOutputInvert()) {
-            guiGraphics.fill(min + 3, this.sliderY, min + 4, this.sliderY - 90, 0xFF990000);
-            guiGraphics.fill(max + 3, this.sliderY, max + 4, this.sliderY - 90, 0xFFFF0000);
-            guiGraphics.fill(this.sliderMin + 3, this.sliderY - 90, max + 4, this.sliderY - 91, 0xFFFF0000);
-            guiGraphics.fill(this.sliderMax + 15, this.sliderY, min + 3, this.sliderY - 1, 0xFF990000);
-        } else {
-            guiGraphics.fill(min + 3, this.sliderY, min + 4, this.sliderY - 90, 0xFFFF0000);
-            guiGraphics.fill(max + 3, this.sliderY, max + 4, this.sliderY - 90, 0xFF990000);
-            guiGraphics.fill(this.sliderMin - 4, this.sliderY, max + 4, this.sliderY - 1, 0xFF990000);
-            guiGraphics.fill(this.sliderMax + 5, this.sliderY - 90, min + 3, this.sliderY - 91, 0xFFFF0000);
-        }
+        // 迟滞模式：输出强度线的高度跟随右侧强度滑块，两条阈值竖线从强度线向下延伸
+        int bottom = this.sliderY - 1;
+        int strengthY = this.outputSliderY();
+        int left = this.outputSliderX() + 11;
+        int right = this.sliderMax + 15;
+        int lowColor = this.menu.isOutputInvert() ? 0xFF990000 : 0xFFFF0000;
+        int highColor = this.menu.isOutputInvert() ? 0xFFFF0000 : 0xFF990000;
+        guiGraphics.fill(left, strengthY, right, strengthY + 1, 0xFFFF0000);
+        guiGraphics.fill(min + 3, strengthY, min + 4, bottom + 1, lowColor);
+        guiGraphics.fill(max + 3, strengthY, max + 4, bottom + 1, highColor);
+        guiGraphics.fill(left, bottom, max + 4, bottom + 1, 0xFF990000);
         this.drawOutputSlider(guiGraphics, mouseX, mouseY);
     }
 
     private int outputSliderX() {
-        return this.sliderMin + 15 * GRID + 5;
+        return this.sliderMin - 16;
     }
 
     private int outputSliderY() {
@@ -195,8 +195,8 @@ public class AdvancedComparatorScreen extends AbstractContainerScreen<AdvancedCo
         int outsideColor = invert ? 0xFFFF0000 : 0xFF990000;
         graphics.fill(lowX, y, lowX + 1, bottom + 1, 0xFF990000);
         graphics.fill(highX, y, highX + 1, bottom + 1, 0xFF990000);
-        graphics.fill(this.sliderMin - 4, outside, lowX + 1, outside + 1, outsideColor);
-        graphics.fill(highX, outside, x, outside + 1, outsideColor);
+        graphics.fill(x + 11, outside, lowX + 1, outside + 1, outsideColor);
+        graphics.fill(highX, outside, this.sliderMax + 15, outside + 1, outsideColor);
         graphics.fill(lowX, inside, highX + 1, inside + 1, invert ? 0xFF990000 : 0xFFFF0000);
         this.drawOutputSlider(graphics, mouseX, mouseY);
     }
@@ -205,10 +205,11 @@ public class AdvancedComparatorScreen extends AbstractContainerScreen<AdvancedCo
         int bottom = this.sliderY - 1;
         int y = this.outputSliderY();
         int x = this.outputSliderX();
-        graphics.fill(x + 6, bottom - 15 * GRID, x + 7, bottom + 1, 0xFF4A4334);
         PoseStack pose = graphics.pose();
         pose.pushPose();
-        pose.translate(x, y + 4, 0);
+        // 滑块贴图水平镜像，与左侧位置对应
+        pose.translate(x + 11, y + 4, 0);
+        pose.scale(-1, 1, 1);
         pose.mulPose(Axis.ZP.rotationDegrees(-90));
         boolean hovered = mouseX >= x && mouseX < x + 11 && mouseY >= y - 3 && mouseY < y + 4;
         graphics.blit(SLIDER, 0, 0, 0, hovered || this.draggingOutput ? 11 : 0, 7, 11, 7, 22);
@@ -216,7 +217,7 @@ public class AdvancedComparatorScreen extends AbstractContainerScreen<AdvancedCo
         pose.pushPose();
         pose.scale(0.5f, 0.5f, 1);
         String value = String.valueOf(this.menu.getWindowOutput());
-        graphics.drawString(this.font, value, (x + 7) * 2 - this.font.width(value) / 2, y * 2 - 3, 0xFF404040, false);
+        graphics.drawString(this.font, value, (x + 4) * 2 - this.font.width(value) / 2, y * 2 - 3, 0xFF404040, false);
         pose.popPose();
     }
 
